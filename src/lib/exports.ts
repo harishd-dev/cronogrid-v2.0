@@ -9,9 +9,9 @@ function safeName(n: string) {
 // Works in ALL browser contexts including sandboxed iframes
 function triggerDownload(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
+  const a   = document.createElement('a')
   a.style.display = 'none'
-  a.href = url
+  a.href     = url
   a.download = filename
   document.body.appendChild(a)
   a.click()
@@ -24,24 +24,24 @@ function triggerDownload(blob: Blob, filename: string) {
 // CSV
 export function exportCSV(rows: TimesheetRow[], profile: Profile, analytics: Analytics) {
   const q = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`
-  const header = ['#', 'Date', 'Day', 'Status', 'In Time', 'Out Time', 'Break (min)', 'Net (HH:MM)', 'Net (decimal)']
+  const header = ['#','Date','Day','Status','In Time','Out Time','Break (min)','Net (HH:MM)','Net (decimal)']
   const body = rows.map((r, i) => {
     const lv = r.status === 'leave'
-    return [i + 1, r.date, r.dayOfWeek, lv ? 'Leave' : 'Present',
-    lv ? '' : r.inTime, lv ? '' : r.outTime, lv ? 0 : r.breakMins,
-    lv ? '0:00' : fmtHHMMShort(r.netHours), lv ? '0.00' : r.netHours.toFixed(2)]
+    return [i+1, r.date, r.dayOfWeek, lv?'Leave':'Present',
+      lv?'':r.inTime, lv?'':r.outTime, lv?0:r.breakMins,
+      lv?'0:00':fmtHHMMShort(r.netHours), lv?'0.00':r.netHours.toFixed(2)]
   })
   const summary = [
     [], ['=== SUMMARY ==='],
-    ['Employee', profile.name],
-    ['UUID', profile.id],
-    ['Generated', format(new Date(), 'yyyy-MM-dd HH:mm')],
-    ['Total Days', analytics.totalDays],
-    ['Days Worked', analytics.daysWorked],
+    ['Employee',     profile.name],
+    ['UUID',         profile.id],
+    ['Generated',    format(new Date(), 'yyyy-MM-dd HH:mm')],
+    ['Total Days',   analytics.totalDays],
+    ['Days Worked',  analytics.daysWorked],
     ['Total Leaves', analytics.totalLeaves],
-    ['Total Hours', analytics.formattedTotal],
-    ['Total Minutes', analytics.totalMinutes],
-    ['Avg Hrs/Day', analytics.avgHours.toFixed(2)],
+    ['Total Hours',  analytics.formattedTotal],
+    ['Total Minutes',analytics.totalMinutes],
+    ['Avg Hrs/Day',  analytics.avgHours.toFixed(2)],
   ]
   const csv = [[...header], ...body, ...summary]
     .map(row => row.map(c => q(c)).join(',')).join('\n')
@@ -53,50 +53,46 @@ export function exportCSV(rows: TimesheetRow[], profile: Profile, analytics: Ana
 
 // XLSX
 export async function exportXLSX(rows: TimesheetRow[], profile: Profile, analytics: Analytics) {
-  const XLSX = await import('xlsx').then(mod => mod.default || mod)
-  const wb = XLSX.utils.book_new()
-
-  if (!XLSX || !XLSX.read) {
-    throw new Error('XLSX failed to load properly')
-  }
+  const XLSX = await import('xlsx')
+  const wb   = XLSX.utils.book_new()
 
   // Sheet 1 – Timesheet data
   const sheet1: (string | number)[][] = [[
-    '#', 'Date', 'Day of Week', 'Status',
-    'In Time', 'Out Time', 'Break (min)',
-    'Net Hours (HH:MM)', 'Net Hours (decimal)',
+    '#','Date','Day of Week','Status',
+    'In Time','Out Time','Break (min)',
+    'Net Hours (HH:MM)','Net Hours (decimal)',
   ]]
   rows.forEach((r, i) => {
     const lv = r.status === 'leave'
     sheet1.push([
       i + 1, r.date, r.dayOfWeek,
       lv ? 'Leave' : 'Present',
-      lv ? '' : (r.inTime || ''),
+      lv ? '' : (r.inTime  || ''),
       lv ? '' : (r.outTime || ''),
-      lv ? 0 : r.breakMins,
+      lv ? 0  : r.breakMins,
       lv ? '0:00' : fmtHHMMShort(r.netHours),
-      lv ? 0 : parseFloat(r.netHours.toFixed(2)),
+      lv ? 0      : parseFloat(r.netHours.toFixed(2)),
     ])
   })
   const ws1 = XLSX.utils.aoa_to_sheet(sheet1)
-  ws1['!cols'] = [5, 13, 14, 10, 10, 10, 13, 18, 20].map(wch => ({ wch }))
+  ws1['!cols'] = [5,13,14,10,10,10,13,18,20].map(wch => ({ wch }))
   XLSX.utils.book_append_sheet(wb, ws1, 'Timesheet')
 
   // Sheet 2 – Summary
   const sheet2: (string | number)[][] = [
     ['Field', 'Value'],
-    ['Employee', profile.name],
-    ['Employee ID (UUID)', profile.id],
-    ['Report Generated', format(new Date(), 'yyyy-MM-dd HH:mm')],
+    ['Employee',              profile.name],
+    ['Employee ID (UUID)',    profile.id],
+    ['Report Generated',      format(new Date(), 'yyyy-MM-dd HH:mm')],
     [''],
-    ['Total Days', analytics.totalDays],
+    ['Total Days',            analytics.totalDays],
     ['Days Worked (Present)', analytics.daysWorked],
-    ['Total Leaves', analytics.totalLeaves],
+    ['Total Leaves',          analytics.totalLeaves],
     [''],
-    ['Total Hours (HH:MM)', analytics.formattedTotal],
+    ['Total Hours (HH:MM)',   analytics.formattedTotal],
     ['Total Hours (decimal)', parseFloat(analytics.totalHours.toFixed(2))],
-    ['Total Minutes', analytics.totalMinutes],
-    ['Average Hours / Day', parseFloat(analytics.avgHours.toFixed(2))],
+    ['Total Minutes',         analytics.totalMinutes],
+    ['Average Hours / Day',   parseFloat(analytics.avgHours.toFixed(2))],
   ]
   const ws2 = XLSX.utils.aoa_to_sheet(sheet2)
   ws2['!cols'] = [{ wch: 28 }, { wch: 40 }]
@@ -114,7 +110,7 @@ export async function exportXLSX(rows: TimesheetRow[], profile: Profile, analyti
 export async function exportPDF(rows: TimesheetRow[], profile: Profile, analytics: Analytics) {
   const { jsPDF } = await import('jspdf')
   const autoTable = (await import('jspdf-autotable')).default
-  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' })
+  const doc       = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' })
   const pw = doc.internal.pageSize.getWidth()
   const ph = doc.internal.pageSize.getHeight()
 
@@ -132,22 +128,22 @@ export async function exportPDF(rows: TimesheetRow[], profile: Profile, analytic
 
   const tableRows = rows.map((r, i) => {
     const lv = r.status === 'leave'
-    return [i + 1, r.date, r.dayOfWeek.slice(0, 3), lv ? 'Leave' : 'Present',
-    lv ? '—' : (r.inTime || '—'), lv ? '—' : (r.outTime || '—'),
-    lv ? '—' : r.breakMins, lv ? '0:00' : fmtHHMMShort(r.netHours)]
+    return [i+1, r.date, r.dayOfWeek.slice(0,3), lv?'Leave':'Present',
+      lv?'—':(r.inTime||'—'), lv?'—':(r.outTime||'—'),
+      lv?'—':r.breakMins, lv?'0:00':fmtHHMMShort(r.netHours)]
   })
 
   autoTable(doc, {
-    head: [['#', 'Date', 'Day', 'Status', 'In Time', 'Out Time', 'Break', 'Net Hours']],
+    head: [['#','Date','Day','Status','In Time','Out Time','Break','Net Hours']],
     body: tableRows, startY: 32,
-    styles: { fontSize: 7.5, cellPadding: 3, font: 'helvetica' },
-    headStyles: { fillColor: [15, 22, 38], textColor: [150, 165, 200], fontStyle: 'bold' },
+    styles:      { fontSize: 7.5, cellPadding: 3, font: 'helvetica' },
+    headStyles:  { fillColor: [15, 22, 38], textColor: [150, 165, 200], fontStyle: 'bold' },
     alternateRowStyles: { fillColor: [245, 247, 255] },
     columnStyles: {
-      0: { cellWidth: 10, halign: 'center' }, 1: { cellWidth: 26 }, 2: { cellWidth: 18 },
-      3: { cellWidth: 22, halign: 'center' }, 4: { cellWidth: 22, halign: 'center' },
-      5: { cellWidth: 22, halign: 'center' }, 6: { cellWidth: 18, halign: 'center' },
-      7: { cellWidth: 22, halign: 'center', fontStyle: 'bold' },
+      0:{cellWidth:10,halign:'center'}, 1:{cellWidth:26}, 2:{cellWidth:18},
+      3:{cellWidth:22,halign:'center'}, 4:{cellWidth:22,halign:'center'},
+      5:{cellWidth:22,halign:'center'}, 6:{cellWidth:18,halign:'center'},
+      7:{cellWidth:22,halign:'center',fontStyle:'bold'},
     },
     didParseCell: (d: any) => {
       if (d.section === 'body' && rows[d.row.index]?.status === 'leave')
@@ -160,18 +156,18 @@ export async function exportPDF(rows: TimesheetRow[], profile: Profile, analytic
     doc.setFillColor(236, 245, 255); doc.setDrawColor(0, 198, 255); doc.setLineWidth(0.4)
     doc.roundedRect(14, fy, pw - 28, 22, 2, 2, 'FD')
     const cols: [string, string][] = [
-      ['Total Days', String(analytics.totalDays)],
+      ['Total Days',  String(analytics.totalDays)],
       ['Days Worked', String(analytics.daysWorked)],
-      ['Leaves', String(analytics.totalLeaves)],
+      ['Leaves',      String(analytics.totalLeaves)],
       ['Total Hours', analytics.formattedTotal],
-      ['Total Mins', String(analytics.totalMinutes)],
+      ['Total Mins',  String(analytics.totalMinutes)],
       ['Avg Hrs/Day', analytics.avgHours.toFixed(2)],
     ]
     const iw = (pw - 32) / 6
     cols.forEach(([label, val], i) => {
       const x = 18 + i * iw
-      doc.setFont('helvetica', 'normal'); doc.setTextColor(90, 100, 130); doc.setFontSize(7); doc.text(label, x, fy + 12)
-      doc.setFont('helvetica', 'bold'); doc.setTextColor(15, 22, 38); doc.setFontSize(8); doc.text(val, x, fy + 18)
+      doc.setFont('helvetica','normal'); doc.setTextColor(90,100,130); doc.setFontSize(7); doc.text(label, x, fy+12)
+      doc.setFont('helvetica','bold');   doc.setTextColor(15,22,38);   doc.setFontSize(8); doc.text(val,   x, fy+18)
     })
   }
 
@@ -191,8 +187,7 @@ export async function exportPDF(rows: TimesheetRow[], profile: Profile, analytic
 }
 
 export async function parseImportXLSX(file: File): Promise<Partial<TimesheetRow>[]> {
-  const XLSXModule = await import('xlsx')
-  const XLSX = XLSXModule.default || XLSXModule
+  const XLSX = await import('xlsx')
 
   const buffer = await file.arrayBuffer()
   const wb = XLSX.read(buffer, { type: 'array' })
@@ -207,28 +202,38 @@ export async function parseImportXLSX(file: File): Promise<Partial<TimesheetRow>
     defval: ''
   }) as Record<string, any>[]
 
-  return json.map((row) => {
-    const dateRaw = row['Date'] || row['date'] || ''
+  return json
+    .map((row) => {
+      const dateRaw = row['Date'] || row['date'] || ''
 
-    let date = ''
-    if (typeof dateRaw === 'number') {
-      const parsed = XLSX.SSF.parse_date_code(dateRaw)
-      if (parsed) {
-        date = `${parsed.y}-${String(parsed.m).padStart(2, '0')}-${String(parsed.d).padStart(2, '0')}`
+      let date = ''
+      if (typeof dateRaw === 'number') {
+        const parsed = XLSX.SSF.parse_date_code(dateRaw)
+        if (parsed) {
+          date = `${parsed.y}-${String(parsed.m).padStart(2, '0')}-${String(parsed.d).padStart(2, '0')}`
+        }
+      } else {
+        const d = new Date(dateRaw)
+        if (!isNaN(d.getTime())) {
+          date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+        }
       }
-    } else {
-      const d = new Date(dateRaw)
-      if (!isNaN(d.getTime())) {
-        date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-      }
-    }
 
-    return {
-      date,
-      inTime: String(row['In Time'] || '').trim(),
-      outTime: String(row['Out Time'] || '').trim(),
-      status: String(row['Status'] || 'present').toLowerCase().includes('leave') ? 'leave' : 'present',
-      breakMins: Number(row['Break'] || 0) || 0,
-    }
-  }).filter(r => r.date)
+      // 🔥 FIX: explicitly type status
+      const status: 'present' | 'leave' =
+        String(row['Status'] || 'present')
+          .toLowerCase()
+          .includes('leave')
+          ? 'leave'
+          : 'present'
+
+      return {
+        date,
+        inTime: String(row['In Time'] || '').trim(),
+        outTime: String(row['Out Time'] || '').trim(),
+        status,
+        breakMins: Number(row['Break'] || 0) || 0,
+      }
+    })
+    .filter((r) => r.date)
 }
