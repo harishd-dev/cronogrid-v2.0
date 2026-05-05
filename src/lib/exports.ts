@@ -1,4 +1,3 @@
-'use client'
 import type { TimesheetRow, Analytics, Profile } from '@/types'
 import { fmtHHMMShort, fmtHHMM } from './calculations'
 import { format } from 'date-fns'
@@ -55,6 +54,7 @@ export function exportCSV(rows: TimesheetRow[], profile: Profile, analytics: Ana
 // XLSX
 export async function exportXLSX(rows: TimesheetRow[], profile: Profile, analytics: Analytics) {
   const XLSX = await import('xlsx').then(mod => mod.default || mod)
+  const wb = XLSX.utils.book_new()
 
   if (!XLSX || !XLSX.read) {
     throw new Error('XLSX failed to load properly')
