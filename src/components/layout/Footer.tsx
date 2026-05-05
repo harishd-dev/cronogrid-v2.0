@@ -25,9 +25,9 @@ const PortfolioIcon = () => (
 )
 
 const SOCIAL = [
-  { icon: <GithubIcon />,    label: 'GitHub',    href: 'https://github.com' },
-  { icon: <LinkedInIcon />,  label: 'LinkedIn',  href: 'https://linkedin.com' },
-  { icon: <InstagramIcon />, label: 'Instagram', href: 'https://instagram.com' },
+  { icon: <GithubIcon />,    label: 'GitHub',    href: 'https://github.com/Harishd-dev' },
+  { icon: <LinkedInIcon />,  label: 'LinkedIn',  href: 'https://linkedin.com/in/harishd-dev' },
+  { icon: <InstagramIcon />, label: 'Instagram', href: 'https://instagram.com/_harish.ps_/' },
   { icon: <PortfolioIcon />, label: 'Portfolio', href: 'https://harishps.vercel.app' },
 ]
 
@@ -67,9 +67,9 @@ export default function Footer() {
             <h4>Harish P S</h4>
             <ul>
               <li><a href="https://harishps.vercel.app" target="_blank" rel="noopener noreferrer">Portfolio</a></li>
-              <li><a href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a></li>
-              <li><a href="https://linkedin.com" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
-              <li><a href="#">Contact</a></li>
+              <li><a href="https://github.com/Harishd-dev" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+              <li><a href="https://linkedin.com/in/harishd-dev" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+              <li><a href="https://harishps.vercel.app/#contact">Contact</a></li>
             </ul>
           </div>
         </div>

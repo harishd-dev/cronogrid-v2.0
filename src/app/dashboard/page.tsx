@@ -37,8 +37,7 @@ export default function DashboardPage() {
   const [isGenerating, setIsGenerating] = useState(false)
 
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  // Guard: require login
+  
   useEffect(() => {
     try {
       const raw = sessionStorage.getItem('cg_profile')
@@ -212,7 +211,7 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Profile info */}
+        {}
         <div className="info-row">
           <div className="info-box">
             <div className="info-box-label">👤 Employee</div>
@@ -225,7 +224,7 @@ export default function DashboardPage() {
         </div>
 
         <div className="dash-layout">
-          {/* LEFT */}
+          {}
           <div style={{ display:'flex', flexDirection:'column', gap:0 }}>
             <DateRangeControls onGenerate={handleGenerate} isGenerating={isGenerating} rowCount={rows.length} />
 
@@ -245,7 +244,7 @@ export default function DashboardPage() {
             />
           </div>
 
-          {/* RIGHT */}
+          {}
           <div style={{ display:'flex', flexDirection:'column', gap:12 }}>
             <ExportPanel rows={rows} analytics={analytics} profile={profile} />
 

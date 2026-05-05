@@ -21,7 +21,7 @@ function triggerDownload(blob: Blob, filename: string) {
   }, 500)
 }
 
-// ── CSV ────────────────────────────────────────────────────────────────────
+// CSV
 export function exportCSV(rows: TimesheetRow[], profile: Profile, analytics: Analytics) {
   const q = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`
   const header = ['#','Date','Day','Status','In Time','Out Time','Break (min)','Net (HH:MM)','Net (decimal)']
@@ -51,7 +51,7 @@ export function exportCSV(rows: TimesheetRow[], profile: Profile, analytics: Ana
   )
 }
 
-// ── XLSX — write()→Blob (NEVER use writeFile in browser) ──────────────────
+// XLSX
 export async function exportXLSX(rows: TimesheetRow[], profile: Profile, analytics: Analytics) {
   const XLSX = await import('xlsx')
   const wb   = XLSX.utils.book_new()
@@ -106,7 +106,7 @@ export async function exportXLSX(rows: TimesheetRow[], profile: Profile, analyti
   )
 }
 
-// ── PDF ────────────────────────────────────────────────────────────────────
+// PDF
 export async function exportPDF(rows: TimesheetRow[], profile: Profile, analytics: Analytics) {
   const { jsPDF } = await import('jspdf')
   const autoTable = (await import('jspdf-autotable')).default
@@ -186,7 +186,7 @@ export async function exportPDF(rows: TimesheetRow[], profile: Profile, analytic
   )
 }
 
-// ── XLSX IMPORT ────────────────────────────────────────────────────────────
+// XLSX IMPORT
 export async function parseImportXLSX(file: File): Promise<Partial<TimesheetRow>[]> {
   const XLSX   = (await import('xlsx')).default
   const buffer = await file.arrayBuffer()

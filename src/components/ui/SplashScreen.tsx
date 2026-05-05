@@ -31,7 +31,6 @@ export default function SplashScreen({ onDone }: { onDone: () => void }) {
 
     timerRef.current = setTimeout(tick, 450)
     return () => { if (timerRef.current) clearTimeout(timerRef.current) }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   function exit() {
