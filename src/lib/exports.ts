@@ -187,7 +187,8 @@ export async function exportPDF(rows: TimesheetRow[], profile: Profile, analytic
 }
 
 export async function parseImportXLSX(file: File): Promise<Partial<TimesheetRow>[]> {
-  const XLSX = await import('xlsx') // ✅ FIXED (no .default)
+  const XLSXModule = await import('xlsx')
+  const XLSX = XLSXModule.default || XLSXModule
 
   const buffer = await file.arrayBuffer()
   const wb = XLSX.read(buffer, { type: 'array' })
@@ -203,51 +204,27 @@ export async function parseImportXLSX(file: File): Promise<Partial<TimesheetRow>
   }) as Record<string, any>[]
 
   return json.map((row) => {
-    const dateRaw =
-      row['Date'] || row['date'] || row['DATE'] || ''
+    const dateRaw = row['Date'] || row['date'] || ''
 
-    const inTime = String(
-      row['In Time'] || row['InTime'] || row['in_time'] || row['In-Time'] || ''
-    ).trim()
-
-    const outTime = String(
-      row['Out Time'] || row['OutTime'] || row['out_time'] || row['Out-Time'] || ''
-    ).trim()
-
-    const statusRaw = String(
-      row['Status'] || row['status'] || 'present'
-    ).toLowerCase()
-
-    const breakRaw =
-      row['Break'] || row['break_mins'] || row['Break (min)'] || 0
-
-    const breakMins = Number(breakRaw) || 0
-
-    // ✅ FIXED DATE HANDLING
     let date = ''
-
-    if (dateRaw) {
-      // Case 1: Excel serial number
-      if (typeof dateRaw === 'number') {
-        const parsed = XLSX.SSF.parse_date_code(dateRaw)
-        if (parsed) {
-          date = `${parsed.y}-${String(parsed.m).padStart(2, '0')}-${String(parsed.d).padStart(2, '0')}`
-        }
-      } else {
-        // Case 2: Normal string date
-        const d = new Date(dateRaw)
-        if (!isNaN(d.getTime())) {
-          date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-        }
+    if (typeof dateRaw === 'number') {
+      const parsed = XLSX.SSF.parse_date_code(dateRaw)
+      if (parsed) {
+        date = `${parsed.y}-${String(parsed.m).padStart(2, '0')}-${String(parsed.d).padStart(2, '0')}`
+      }
+    } else {
+      const d = new Date(dateRaw)
+      if (!isNaN(d.getTime())) {
+        date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
       }
     }
 
     return {
       date,
-      inTime,
-      outTime,
-      status: statusRaw.includes('leave') ? 'leave' : 'present',
-      breakMins,
+      inTime: String(row['In Time'] || '').trim(),
+      outTime: String(row['Out Time'] || '').trim(),
+      status: String(row['Status'] || 'present').toLowerCase().includes('leave') ? 'leave' : 'present',
+      breakMins: Number(row['Break'] || 0) || 0,
     }
   }).filter(r => r.date)
 }
