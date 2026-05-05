@@ -186,35 +186,68 @@ export async function exportPDF(rows: TimesheetRow[], profile: Profile, analytic
   )
 }
 
-// XLSX IMPORT
 export async function parseImportXLSX(file: File): Promise<Partial<TimesheetRow>[]> {
-  const XLSX   = (await import('xlsx')).default
-  const buffer = await file.arrayBuffer()
-  const wb     = XLSX.read(new Uint8Array(buffer), { type: 'array' })
-  const ws     = wb.Sheets[wb.SheetNames[0]]
-  const json   = XLSX.utils.sheet_to_json(ws, { raw: false, defval: '' }) as Record<string, any>[]
+  const XLSX = await import('xlsx') // ✅ FIXED (no .default)
 
-  return json.map(row => {
-    const dateRaw = row['Date']   || row['date']   || row['DATE']   || ''
-    const inTime  = String(row['In Time'] || row['InTime'] || row['in_time'] || row['In-Time'] || '').trim()
-    const outTime = String(row['Out Time']|| row['OutTime']|| row['out_time']|| row['Out-Time']|| '').trim()
-    const status  = String(row['Status']  || row['status'] || 'present').toLowerCase()
-    const breakM  = parseInt(String(row['Break'] || row['break_mins'] || row['Break (min)'] || 0)) || 0
+  const buffer = await file.arrayBuffer()
+  const wb = XLSX.read(buffer, { type: 'array' })
+
+  if (!wb.SheetNames.length) return []
+
+  const ws = wb.Sheets[wb.SheetNames[0]]
+  if (!ws) return []
+
+  const json = XLSX.utils.sheet_to_json(ws, {
+    raw: false,
+    defval: ''
+  }) as Record<string, any>[]
+
+  return json.map((row) => {
+    const dateRaw =
+      row['Date'] || row['date'] || row['DATE'] || ''
+
+    const inTime = String(
+      row['In Time'] || row['InTime'] || row['in_time'] || row['In-Time'] || ''
+    ).trim()
+
+    const outTime = String(
+      row['Out Time'] || row['OutTime'] || row['out_time'] || row['Out-Time'] || ''
+    ).trim()
+
+    const statusRaw = String(
+      row['Status'] || row['status'] || 'present'
+    ).toLowerCase()
+
+    const breakRaw =
+      row['Break'] || row['break_mins'] || row['Break (min)'] || 0
+
+    const breakMins = Number(breakRaw) || 0
+
+    // ✅ FIXED DATE HANDLING
     let date = ''
+
     if (dateRaw) {
-      try {
+      // Case 1: Excel serial number
+      if (typeof dateRaw === 'number') {
+        const parsed = XLSX.SSF.parse_date_code(dateRaw)
+        if (parsed) {
+          date = `${parsed.y}-${String(parsed.m).padStart(2, '0')}-${String(parsed.d).padStart(2, '0')}`
+        }
+      } else {
+        // Case 2: Normal string date
         const d = new Date(dateRaw)
         if (!isNaN(d.getTime())) {
-          date = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`
+          date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
         }
-      } catch { /* skip */ }
+      }
     }
+
     return {
       date,
       inTime,
       outTime,
-      status: (status.includes('leave') ? 'leave' : 'present') as 'present' | 'leave',
-      breakMins: breakM,
+      status: statusRaw.includes('leave') ? 'leave' : 'present',
+      breakMins,
     }
   }).filter(r => r.date)
 }
