@@ -69,7 +69,7 @@ export default function Footer() {
               <li><a href="https://harishps.vercel.app" target="_blank" rel="noopener noreferrer">Portfolio</a></li>
               <li><a href="https://github.com/Harishd-dev" target="_blank" rel="noopener noreferrer">GitHub</a></li>
               <li><a href="https://linkedin.com/in/harishd-dev" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
-              <li><a href="https://harishps.vercel.app/#contact">Contact</a></li>
+              <li><a href="https://harishps.vercel.app/#contact" target="_blank" rel="noopener noreferrer">Contact</a></li>
             </ul>
           </div>
         </div>
